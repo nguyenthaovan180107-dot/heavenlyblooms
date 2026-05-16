@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flority — Your Online Flower Arrangement App</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            color: #333;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #f0f0f0;
+            color: #333;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+        }
+
+        button.primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+        }
+
+        button.danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .sidebar h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .category-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-btn.active {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .flower-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .flower-item {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .flower-item:hover {
+            background: #efefef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .flower-item:active {
+            cursor: grabbing;
+        }
+
+        .flower-item img {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 5px;
+        }
+
+        .flower-item .name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .canvas-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-toolbar {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .canvas-toolbar-left {
+            display: flex;
+            gap: 8px;
+        }
+
+        .canvas-toolbar-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        #canvas {
+            border: none;
+            flex: 1;
+        }
+
+        .properties-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .properties-section h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .property-group {
+            margin-bottom: 20px;
+        }
+
+        .property-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .property-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .property-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+
+        .property-group input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: none;
+        }
+
+        .property-value {
+            display: inline-block;
+            background: #f5f5f5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .button-group button {
+            font-size: 13px;
+            padding: 8px;
+        }
+
+        .flip-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-preview {
+            width: 100%;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .close {
+            color: #999;
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: space-between;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .step.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 4px;
+            border-left: 3px solid #3b82f6;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>🌸 Flority</h1>
+            <p style="font-size: 14px; color: #666;">Your online flower arrangement app</p>
+        </div>
+        <div class="header-actions">
+            <button onclick="downloadAsImage()" class="primary">↓ Download</button>
+            <button onclick="openSubmitModal()" class="primary">↗ Submit</button>
+            <a href="wall.html" style="text-decoration: none;">
+                <button>👁 Wall of Flowers</button>
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Left Sidebar: Flower Library -->
+        <div class="sidebar">
+            <h2>🌸 Flower Library</h2>
+            
+            <div class="category-buttons">
+                <button class="category-btn active" onclick="filterFlowers('all')">All</button>
+                <button class="category-btn" onclick="filterFlowers('orchids')">Orchids</button>
+                <button class="category-btn" onclick="filterFlowers('tropical')">Tropical</button>
+                <button class="category-btn" onclick="filterFlowers('lilies')">Lilies</button>
+                <button class="category-btn" onclick="filterFlowers('greenery')">Greenery</button>
+                <button class="category-btn" onclick="filterFlowers('other')">Other</button>
+                <button class="category-btn" onclick="filterFlowers('stems')">Stems</button>
+            </div>
+
+            <div class="flower-grid" id="flowerGrid">
+                <!-- Flowers will be populated by JavaScript -->
+            </div>
+
+            <h3 style="margin-top: 20px;">Instructions</h3>
+            <p style="font-size: 13px; line-height: 1.6; color: #666;">
+                🌸 Drag flowers onto canvas or click a flower to add<br><br>
+                Click a flower on the canvas to edit its properties (size, rotation, opacity)<br><br>
+                Use layer order buttons to bring flowers forward or back
+            </p>
+        </div>
+
+        <!-- Center: Canvas -->
+        <div class="canvas-section">
+            <div class="canvas-toolbar">
+                <div class="canvas-toolbar-left">
+                    <button onclick="undoAction()">↶ Undo</button>
+                    <button onclick="clearCanvas()" class="danger">✕ Clear all</button>
+                </div>
+                <div style="font-size: 14px; color: #666;">
+                    🖼 Wall
+                </div>
+                <div class="canvas-toolbar-right">
+                    <button onclick="downloadAsImage()" class="primary">↗ Send to someone</button>
+                </div>
+            </div>
+            <canvas id="canvas" width="600" height="800"></canvas>
+        </div>
+
+        <!-- Right Sidebar: Properties -->
+        <div class="properties-section">
+            <h2>Properties <span id="layerCount">0</span></h2>
+            
+            <div id="propertiesContent">
+                <p style="color: #999; font-size: 13px;">Select a flower<br>to edit properties</p>
+            </div>
+
+            <div id="selectedProperties" style="display: none;">
+                <div class="property-group">
+                    <label>Size</label>
+                    <input type="range" id="sizeSlider" min="20" max="300" value="100" oninput="updateProperty('scaleX', this.value / 100)">
+                    <span class="property-value"><span id="sizeValue">100</span>%</span>
+                </div>
+
+                <div class="property-group">
+                    <label>Rotation</label>
+                    <input type="range" id="rotationSlider" min="0" max="360" value="0" oninput="updateProperty('angle', this.value)">
+                    <span class="property-value"><span id="rotationValue">0</span>°</span>
+                </div>
+
+                <div class="property-group">
+                    <label>Opacity</label>
+                    <input type="range" id="opacitySlider" min="0" max="100" value="100" oninput="updateProperty('opacity', this.value / 100)">
+                    <span class="property-value"><span id="opacityValue">100</span>%</span>
+                </div>
+
+                <div class="property-group">
+                    <label>Flip</label>
+                    <div style="margin-bottom: 10px; color: #666; font-size: 13px;">Normal</div>
+                    <div class="flip-buttons">
+                        <button onclick="flipFlower('h')" style="font-size: 12px;">↔ H</button>
+                        <button onclick="flipFlower('v')" style="font-size: 12px;">↕ V</button>
+                    </div>
+                </div>
+
+                <div class="property-group">
+                    <label>Layer order</label>
+                    <div class="button-group">
+                        <button onclick="bringForward()" style="font-size: 12px;">▲ Forward</button>
+                        <button onclick="sendBack()" style="font-size: 12px;">▼ Back</button>
+                    </div>
+                </div>
+
+                <button onclick="deleteSelected()" class="danger" style="width: 100%;">🗑 Delete flower</button>
+            </div>
+
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e0e0e0;">
+
+            <h3>Background</h3>
+            <div style="margin-bottom: 15px;">
+                <div id="vasePreview" style="width: 100%; height: 200px; background: #f5f5f5; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 13px;">
+                    Vase preview
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Modal -->
+    <div id="submitModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSubmitModal()">&times;</span>
+            
+            <div class="step-indicator">
+                <div class="step active" id="step1indicator">1. Preview</div>
+                <div class="step" id="step2indicator">2. Your Info</div>
+                <div class="step" id="step3indicator">3. Note</div>
+            </div>
+
+            <!-- Step 1: Preview -->
+            <div class="step-content active" id="step1">
+                <div class="modal-header">Proud of your creation?</div>
+                <p class="info-text">Submit it to the Wall of Flowers for everyone to see!</p>
+                <img id="previewImage" class="modal-preview" src="" alt="Preview">
+                <div class="modal-actions">
+                    <button onclick="closeSubmitModal()">Cancel</button>
+                    <button onclick="nextStep(1)" class="primary">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Name -->
+            <div class="step-content" id="step2">
+                <div class="modal-header">Your name</div>
+                <div class="form-group">
+                    <label>What's your name?</label>
+                    <input type="text" id="submitterName" placeholder="Your name" maxlength="50">
+                </div>
+                <div class="modal-actions">
+                    <button onclick="previousStep()">Back</button>
+                    <button onclick="nextStep(2)" class="primary">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Note -->
+            <div class="step-content" id="step3">
+                <div class="modal-header">Want to add a note?</div>
+                <p class="info-text">Tell us about your arrangement (optional)</p>
+                <div class="form-group">
+                    <label>Your note</label>
+                    <textarea id="submitterNote" placeholder="What's special about your arrangement?" maxlength="120" oninput="updateCharCount()"></textarea>
+                    <div class="char-count"><span id="charCount">0</span>/120</div>
+                </div>
+                <div class="modal-actions">
+                    <button onclick="previousStep()">Back</button>
+                    <button onclick="submitArrangement()" class="primary">Submit to Wall</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Fabric Canvas
+        const canvas = new fabric.Canvas('canvas', {
+            background: 'white',
+            width: 600,
+            height: 800,
+            preserveObjectStacking: true
+        });
+
+        // Flower Library Data
+        const flowers = [
+            { id: 1, name: 'Pink Rose', category: 'roses', image: 'images/Rose.png', color: '#ff6b9d' },
+            { id: 2, name: 'Carnation', category: 'tropical', image: 'images/Carnation.png', color: '#ff69b4' },
+            { id: 3, name: 'White Lily', category: 'lilies', image: 'images/Lily.png', color: '#fffacd' },
+            { id: 4, name: 'Sunflower', category: 'tropical', image: 'images/Sunflower.png', color: '#ffd700' },
+            { id: 5, name: 'Hibiscus', category: 'tropical', image: 'images/Hibiscus.png', color: '#ff1493' },
+            { id: 6, name: 'Jasmine', category: 'tropical', image: 'images/Jasmine.png', color: '#228b22' },
+            { id: 7, name: 'Daisy', category: 'tropical', image: 'images/Daisy.png', color: '#32cd32' },
+            { id: 8, name: 'Gladiolus', category: 'tropical', image: 'images/Gladiolus.png', color: '#da70d6' },
+            { id: 9, name: 'Pink Liatris', category: 'lilies', image: 'images/Pink Liatris.png', color: '#ff6347' },
+            { id: 10, name: 'Pink Lily', category: 'lilies', image: 'images/Pink Lily.png', color: '#ffff99' },
+            { id: 11, name: 'Purple Lily 1', category: 'lilies', image: 'images/Purple Lily.png', color: '#32cd32' },
+            { id: 12, name: 'Broom', category: 'greenery', image: 'images/broom.png', color: '#228b22' },
+            { id: 13, name: 'Greenery 3', category: 'greenery', image: 'images/Greenery3.png', color: '#006400' },
+            { id: 14, name: 'White Liatris', category: 'tropical', image: 'images/White Liatris.png', color: '#8b4513' },
+        ];
+
+        let selectedFlower = null;
+        let history = [];
+
+        // Populate Flower Grid
+        function initFlowerGrid() {
+            renderFlowers('all');
+        }
+
+        function renderFlowers(category) {
+            const grid = document.getElementById('flowerGrid');
+            const filtered = category === 'all' ? flowers : flowers.filter(f => f.category === category);
+            
+            grid.innerHTML = filtered.map(flower => `
+                <div class="flower-item" draggable="true" ondragstart="dragFlower(event, '${flower.name}', '${flower.emoji}')" onclick="addFlowerToCanvas('${flower.name}', '${flower.emoji}')">
+                    <div style="font-size: 24px;">${flower.emoji}</div>
+                    <div class="name">${flower.name}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterFlowers(category) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderFlowers(category);
+        }
+
+        // Drag and Drop
+        function dragFlower(event, name, emoji) {
+            event.dataTransfer.effectAllowed = 'copy';
+            event.dataTransfer.setData('text/plain', JSON.stringify({ name, emoji }));
+        }
+
+        canvas.on('drop', function(e) {
+            const data = JSON.parse(e.e.dataTransfer.getData('text/plain'));
+            const pointer = canvas.getPointer(e.e);
+            addFlowerToCanvasAt(data.name, data.emoji, pointer.x, pointer.y);
+        });
+
+        // Add Flower to Canvas
+        function addFlowerToCanvas(name, emoji) {
+            const center = { x: canvas.width / 2, y: canvas.height / 2 };
+            addFlowerToCanvasAt(name, emoji, center.x, center.y);
+        }
+
+        function addFlowerToCanvasAt(name, emoji, x, y) {
+            saveState();
+
+            const text = new fabric.Text(emoji, {
+                left: x,
+                top: y,
+                fontSize: 60,
+                originX: 'center',
+                originY: 'center',
+                selectable: true,
+                evented: true,
+                data: { name, emoji }
+            });
+
+            canvas.add(text);
+            selectFlower(text);
+            canvas.renderAll();
+        }
+
+        // Flower Selection
+        canvas.on('object:added', function(e) {
+            if (e.target) {
+                e.target.on('selected', function() {
+                    selectFlower(e.target);
+                });
+            }
+        });
+
+        function selectFlower(obj) {
+            if (selectedFlower) {
+                selectedFlower.set({ stroke: null, strokeWidth: 0 });
+            }
+            selectedFlower = obj;
+            obj.set({ stroke: '#3b82f6', strokeWidth: 2 });
+            canvas.setActiveObject(obj);
+            canvas.renderAll();
+            updatePropertiesPanel();
+        }
+
+        function updatePropertiesPanel() {
+            if (!selectedFlower) {
+                document.getElementById('propertiesContent').style.display = 'block';
+                document.getElementById('selectedProperties').style.display = 'none';
+                document.getElementById('layerCount').textContent = canvas.getObjects().length;
+                return;
+            }
+
+            document.getElementById('propertiesContent').style.display = 'none';
+            document.getElementById('selectedProperties').style.display = 'block';
+            document.getElementById('layerCount').textContent = canvas.getObjects().length;
+
+            // Update sliders
+            document.getElementById('sizeSlider').value = (selectedFlower.scaleX * 100) || 100;
+            document.getElementById('sizeValue').textContent = Math.round((selectedFlower.scaleX * 100) || 100);
+            
+            document.getElementById('rotationSlider').value = selectedFlower.angle || 0;
+            document.getElementById('rotationValue').textContent = Math.round(selectedFlower.angle || 0);
+            
+            document.getElementById('opacitySlider').value = (selectedFlower.opacity * 100) || 100;
+            document.getElementById('opacityValue').textContent = Math.round((selectedFlower.opacity * 100) || 100);
+        }
+
+        function updateProperty(property, value) {
+            if (!selectedFlower) return;
+
+            if (property === 'scaleX') {
+                selectedFlower.set({ scaleX: value, scaleY: value });
+                document.getElementById('sizeValue').textContent = Math.round(value * 100);
+            } else if (property === 'angle') {
+                selectedFlower.set({ angle: value });
+                document.getElementById('rotationValue').textContent = value;
+            } else if (property === 'opacity') {
+                selectedFlower.set({ opacity: value });
+                document.getElementById('opacityValue').textContent = Math.round(value * 100);
+            }
+
+            canvas.renderAll();
+        }
+
+        function flipFlower(direction) {
+            if (!selectedFlower) return;
+            if (direction === 'h') {
+                selectedFlower.scaleX *= -1;
+            } else {
+                selectedFlower.scaleY *= -1;
+            }
+            canvas.renderAll();
+        }
+
+        // Layer Order
+        function bringForward() {
+            if (!selectedFlower) return;
+            canvas.bringForward(selectedFlower);
+            canvas.renderAll();
+        }
+
+        function sendBack() {
+            if (!selectedFlower) return;
+            canvas.sendBackwards(selectedFlower);
+            canvas.renderAll();
+        }
+
+        // Delete
+        function deleteSelected() {
+            if (!selectedFlower) return;
+            canvas.remove(selectedFlower);
+            selectedFlower = null;
+            updatePropertiesPanel();
+            canvas.renderAll();
+        }
+
+        // History
+        function saveState() {
+            history.push(JSON.stringify(canvas.toJSON()));
+        }
+
+        function undoAction() {
+            if (history.length > 0) {
+                history.pop();
+                const lastState = history[history.length - 1];
+                if (lastState) {
+                    canvas.loadFromJSON(lastState, () => canvas.renderAll());
+                } else {
+                    canvas.clear();
+                }
+            }
+        }
+
+        function clearCanvas() {
+            if (confirm('Clear all flowers?')) {
+                saveState();
+                canvas.clear();
+                selectedFlower = null;
+                updatePropertiesPanel();
+            }
+        }
+
+        // Canvas Selection
+        canvas.on('selection:created', function() {
+            if (canvas.getActiveObject()) {
+                selectFlower(canvas.getActiveObject());
+            }
+        });
+
+        canvas.on('selection:updated', function() {
+            if (canvas.getActiveObject()) {
+                selectFlower(canvas.getActiveObject());
+            }
+        });
+
+        canvas.on('selection:cleared', function() {
+            selectedFlower = null;
+            updatePropertiesPanel();
+        });
+
+        // Download as Image
+        async function downloadAsImage() {
+            const dataURL = canvas.toDataURL({
+                format: 'png',
+                quality: 0.8,
+                multiplier: 2
+            });
+
+            const link = document.createElement('a');
+            link.href = dataURL;
+            link.download = 'my-flower-arrangement.png';
+            link.click();
+        }
+
+        // Submit Modal
+        function openSubmitModal() {
+            if (canvas.getObjects().length === 0) {
+                alert('Please add some flowers first!');
+                return;
+            }
+
+            // Generate preview
+            const dataURL = canvas.toDataURL({
+                format: 'png',
+                quality: 0.8,
+                multiplier: 1.5
+            });
+            document.getElementById('previewImage').src = dataURL;
+            document.getElementById('submitModal').style.display = 'block';
+            resetSteps();
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').style.display = 'none';
+        }
+
+        function nextStep(from) {
+            if (from === 1) {
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+                document.getElementById('step1indicator').classList.remove('active');
+                document.getElementById('step2indicator').classList.add('active');
+            } else if (from === 2) {
+                if (!document.getElementById('submitterName').value) {
+                    alert('Please enter your name');
+                    return;
+                }
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step3').classList.add('active');
+                document.getElementById('step2indicator').classList.remove('active');
+                document.getElementById('step3indicator').classList.add('active');
+            }
+        }
+
+        function previousStep() {
+            const step2 = document.getElementById('step2').classList.contains('active');
+            const step3 = document.getElementById('step3').classList.contains('active');
+
+            if (step2) {
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step1').classList.add('active');
+                document.getElementById('step2indicator').classList.remove('active');
+                document.getElementById('step1indicator').classList.add('active');
+            } else if (step3) {
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+                document.getElementById('step3indicator').classList.remove('active');
+                document.getElementById('step2indicator').classList.add('active');
+            }
+        }
+
+        function resetSteps() {
+            document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step1indicator').classList.add('active');
+            document.getElementById('submitterName').value = '';
+            document.getElementById('submitterNote').value = '';
+            document.getElementById('charCount').textContent = '0';
+        }
+
+        function updateCharCount() {
+            const note = document.getElementById('submitterNote').value;
+            document.getElementById('charCount').textContent = note.length;
+        }
+
+        function submitArrangement() {
+            const name = document.getElementById('submitterName').value;
+            const note = document.getElementById('submitterNote').value;
+
+            if (!name) {
+                alert('Please enter your name');
+                return;
+            }
+
+            // For now, just show a success message
+            // In production, this would send data to Netlify Functions/Supabase
+            alert(`Thank you ${name}! Your arrangement has been submitted to the Wall of Flowers.`);
+            closeSubmitModal();
+            canvas.clear();
+            selectedFlower = null;
+            updatePropertiesPanel();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('submitModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        initFlowerGrid();
+        updatePropertiesPanel();
+
+        // Prevent default drag behavior
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

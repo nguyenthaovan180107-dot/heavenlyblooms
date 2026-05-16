@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wall of Flowers - Flority</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .gallery-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #999;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 16px;
+        }
+
+        .card-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .card-note {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .empty-state-emoji {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .submit-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 30px auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-info {
+            margin-bottom: 20px;
+        }
+
+        .modal-name {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .modal-note {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .modal-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .close {
+            color: #999;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-button">← Back to Editor</a>
+            <h1>🌸 Wall of Flowers</h1>
+            <p>Community flower arrangements</p>
+        </div>
+
+        <div id="galleryContainer" class="gallery-grid">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading arrangements...</p>
+            </div>
+        </div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-state-emoji">🌱</div>
+            <h2>No arrangements yet</h2>
+            <p>Be the first to submit your flower arrangement!</p>
+            <a href="index.html" class="submit-button">Create & Submit</a>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="modal" onclick="closeLightbox()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close" onclick="closeLightbox()">&times;</span>
+            <img id="lightboxImage" class="modal-image" src="" alt="">
+            <div class="modal-info">
+                <div class="modal-name" id="lightboxName"></div>
+                <div class="modal-note" id="lightboxNote"></div>
+                <div class="modal-date" id="lightboxDate"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for testing (will be replaced with API calls in production)
+        const sampleArrangements = [
+            {
+                id: 1,
+                name: 'Sarah Chen',
+                note: 'My first flower arrangement! Used lots of orchids and greenery.',
+                date: '2024-05-15',
+                image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="white" width="200" height="200"/><circle cx="100" cy="100" r="50" fill="%23ff69b4"/></svg>'
+            },
+            {
+                id: 2,
+                name: 'Michael Johnson',
+                note: 'Spring colors - pink and yellow flowers',
+                date: '2024-05-14',
+                image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="white" width="200" height="200"/><circle cx="80" cy="100" r="40" fill="%23ffd700"/><circle cx="120" cy="100" r="40" fill="%23ff1493"/></svg>'
+            },
+            {
+                id: 3,
+                name: 'Emma Williams',
+                note: 'Tropical vibes with hibiscus and palm leaves',
+                date: '2024-05-13',
+                image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="white" width="200" height="200"/><circle cx="100" cy="100" r="45" fill="%23ff1493"/></svg>'
+            }
+        ];
+
+        // Load arrangements
+        function loadArrangements() {
+            // In production, this would fetch from your API
+            setTimeout(() => {
+                displayArrangements(sampleArrangements);
+            }, 1000);
+        }
+
+        function displayArrangements(arrangements) {
+            const container = document.getElementById('galleryContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (arrangements.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            container.innerHTML = arrangements.map(arr => `
+                <div class="gallery-card" onclick="openLightbox(${arr.id})">
+                    <div class="card-image">
+                        <img src="${arr.image}" alt="${arr.name}">
+                    </div>
+                    <div class="card-content">
+                        <div class="card-name">${escapeHtml(arr.name)}</div>
+                        ${arr.note ? `<div class="card-note">${escapeHtml(arr.note)}</div>` : ''}
+                        <div class="card-date">${formatDate(arr.date)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLightbox(id) {
+            const arr = sampleArrangements.find(a => a.id === id);
+            if (!arr) return;
+
+            document.getElementById('lightboxImage').src = arr.image;
+            document.getElementById('lightboxName').textContent = arr.name;
+            document.getElementById('lightboxNote').textContent = arr.note || 'No note provided';
+            document.getElementById('lightboxDate').textContent = formatDate(arr.date);
+            document.getElementById('lightbox').style.display = 'block';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const daysAgo = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+
+            if (daysAgo === 0) return 'Today';
+            if (daysAgo === 1) return 'Yesterday';
+            if (daysAgo < 7) return `${daysAgo} days ago`;
+            if (daysAgo < 30) return `${Math.floor(daysAgo / 7)} weeks ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Close lightbox with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+
+        // Initialize
+        loadArrangements();
+    </script>
+</body>
+</html>
